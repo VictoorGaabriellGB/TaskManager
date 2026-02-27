@@ -19,6 +19,21 @@ namespace TaskManager.ViewModels
         {
             PropertyChanging?.Invoke(this, new PropertyChangingEventArgs(nome));
         }
+
+        private bool _bottomSheetAberto;
+        public bool BottomSheetAberto
+        {
+            get => _bottomSheetAberto;
+            set
+            {
+                if (_bottomSheetAberto != value)
+                {
+                    _bottomSheetAberto = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
         private string _titulo;
         public string Titulo
         {
@@ -26,8 +41,23 @@ namespace TaskManager.ViewModels
             set
             {
                 if (_titulo != value)
-                {
+                { 
                     _titulo = value;
+                    OnPropertyChanged();
+                    (SalvarCommand as Command)?.ChangeCanExecute();
+                }
+            }
+        }
+
+        private DateTime _dataConcluida = DateTime.Now;
+        public DateTime DataConcluida
+        {
+                       get => _dataConcluida;
+            set
+            {
+                if (_dataConcluida != value)
+                {
+                    _dataConcluida = value;
                     OnPropertyChanged();
                 }
             }
@@ -53,10 +83,16 @@ namespace TaskManager.ViewModels
         public ICommand SalvarCommand { get; }
         public ICommand ApagarCommand { get; }
         public ICommand CarregarCommand { get; }
+        public Command AbrirBottomSheetCommand { get; }
+        public Command FecharBottomSheetCommand { get; }
 
         public TarefaViewModel()
         {
-            
+            SalvarCommand = new Command(async () => await SalvarTarefa());
+            ApagarCommand = new Command(async () => await ApagarTarefa());
+            CarregarCommand = new Command(async () => await CarregarTarefas());
+            AbrirBottomSheetCommand = new Command(() => BottomSheetAberto = true);
+            FecharBottomSheetCommand = new Command(() => BottomSheetAberto = false);
         }
 
         private async Task SalvarTarefa()
@@ -93,9 +129,9 @@ namespace TaskManager.ViewModels
         {
             var tarefas = await App.TarefasServices.ListarTarefasAsync();
             ListaTarefas.Clear();
-            foreach (var t in tarefas)
+            foreach (var tarefa in tarefas)
             {
-                ListaTarefas.Add(t);
+                ListaTarefas.Add(tarefa);
             }
         }
 
